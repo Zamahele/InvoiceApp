@@ -34,7 +34,7 @@
     <div class="row g-2">
         <div class="col-12 col-sm-auto">
             <label class="form-label mb-1">Month</label>
-            <select name="Month" class="form-select">
+            <select name="Month" class="form-select" onchange="this.form.requestSubmit()">
                 @foreach (var m in months)
                 {
                     <option value="@m.Index" selected="@(m.Index == Model.Month)">@m.Name</option>
@@ -43,10 +43,8 @@
         </div>
         <div class="col-6 col-sm-auto">
             <label class="form-label mb-1">Year</label>
-            <input type="number" name="Year" value="@Model.Year" class="form-control" style="width:100px" min="2020" max="2099" />
-        </div>
-        <div class="col-6 col-sm-auto d-flex align-items-end">
-            <button type="submit" class="btn btn-primary w-100 w-sm-auto">View</button>
+            <input type="number" name="Year" value="@Model.Year" class="form-control" style="width:100px" min="2020" max="2099"
+                   onchange="this.form.requestSubmit()" />
         </div>
     </div>
 </form>
