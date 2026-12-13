@@ -95,7 +95,8 @@ else
         <div class="d-md-none">
             @foreach (var payment in Model.Payments)
             {
-                <div class="card mb-2">
+                <a href="/Rent?Month=@payment.Month&Year=@payment.Year"
+                   class="card mb-2 text-decoration-none text-reset">
                     <div class="card-body py-3">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                             <strong>@monthNames[payment.Month - 1] @payment.Year</strong>
@@ -126,8 +127,11 @@ else
                                 <div>@(payment.Notes ?? "-")</div>
                             </div>
                         </div>
+                        <div class="small text-primary mt-2">
+                            <i class="bi bi-arrow-right-circle"></i> Tap to manage payment
+                        </div>
                     </div>
-                </div>
+                </a>
             }
         </div>
 
