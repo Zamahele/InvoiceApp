@@ -1,0 +1,139 @@
+@page
+@model InvoiceApp.Web.Pages.Rent.VacanciesModel
+@{
+    ViewData["Title"] = "Vacancy Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <span class="page-eyebrow">Rent tracking</span>
+        <h1 class="h4 fw-bold mb-0"><i class="bi bi-door-open"></i> Vacancy Management</h1>
+    </div>
+    <a href="/Rent" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Rent Tracker
+    </a>
+</div>
+
+<div class="row g-2 mb-4">
+    <div class="col-4">
+        <div class="card text-center border-0 bg-warning bg-opacity-10">
+            <div class="card-body py-2">
+                <div class="fs-6 fw-bold text-warning">@Model.VacantCount</div>
+                <div class="small text-muted">Vacant</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card text-center border-0 bg-success bg-opacity-10">
+            <div class="card-body py-2">
+                <div class="fs-6 fw-bold text-success">@Model.OccupiedCount</div>
+                <div class="small text-muted">Occupied</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card text-center border-0 bg-secondary bg-opacity-10">
+            <div class="card-body py-2">
+                <div class="fs-6 fw-bold text-secondary">@Model.PausedCount</div>
+                <div class="small text-muted">Paused</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Rooms.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-house-x fs-1"></i>
+        <p class="mt-2">No rooms configured. <a href="/Settings/Rooms">Add rooms in Settings</a>.</p>
+    </div>
+}
+else
+{
+    <div class="d-md-none">
+        @foreach (var room in Model.Rooms)
+        {
+            var isVacant = room.IsActive && string.IsNullOrWhiteSpace(room.TenantName);
+            <div class="card mb-2">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <strong>@room.Name</strong>
+                            @if (room.Property != null)
+                            {
+                                <div class="text-muted small">@room.Property.Name</div>
+                            }
+                            <div class="text-muted small">
+                                @(isVacant ? "Available" : string.IsNullOrWhiteSpace(room.TenantName) ? "No tenant recorded" : room.TenantName)
+                            </div>
+                        </div>
+                        @if (!room.IsActive)
+                        {
+                            <span class="badge bg-secondary">Paused</span>
+                        }
+                        else if (isVacant)
+                        {
+                            <span class="badge bg-warning text-dark">Vacant</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Occupied</span>
+                        }
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span class="small text-primary">R @room.RentAmount.ToString("N2") / month</span>
+                        <a href="/Settings/Rooms" class="btn btn-outline-primary btn-sm">Edit room</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="d-none d-md-block card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Room</th>
+                        <th>Property</th>
+                        <th>Tenant</th>
+                        <th>Phone</th>
+                        <th class="text-end">Rent</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var room in Model.Rooms)
+                    {
+                        var isVacant = room.IsActive && string.IsNullOrWhiteSpace(room.TenantName);
+                        <tr>
+                            <td class="fw-semibold">@room.Name</td>
+                            <td>@(room.Property?.Name ?? "-")</td>
+                            <td>@(string.IsNullOrWhiteSpace(room.TenantName) ? "-" : room.TenantName)</td>
+                            <td>@(string.IsNullOrWhiteSpace(room.TenantPhone) ? "-" : room.TenantPhone)</td>
+                            <td class="text-end">R @room.RentAmount.ToString("N2")</td>
+                            <td>
+                                @if (!room.IsActive)
+                                {
+                                    <span class="badge bg-secondary">Paused</span>
+                                }
+                                else if (isVacant)
+                                {
+                                    <span class="badge bg-warning text-dark">Vacant</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Occupied</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a href="/Settings/Rooms" class="btn btn-outline-primary btn-sm">Edit room</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

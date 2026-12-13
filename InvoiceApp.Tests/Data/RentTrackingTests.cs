@@ -277,6 +277,24 @@ public class RentTrackingTests
     }
 
     [Fact]
+    public async Task Vacancy_Page_Classifies_Rooms_By_Tenant_And_Active_State()
+    {
+        using var db = CreateInMemoryDb();
+        db.Rooms.AddRange(
+            new Room { Name = "Vacant", RentAmount = 2000m, IsActive = true, TenantName = "" },
+            new Room { Name = "Occupied", RentAmount = 2000m, IsActive = true, TenantName = "Tenant" },
+            new Room { Name = "Paused", RentAmount = 2000m, IsActive = false, TenantName = "" });
+        await db.SaveChangesAsync();
+
+        var page = new VacanciesModel(db);
+        await page.OnGetAsync();
+
+        Assert.Equal(1, page.VacantCount);
+        Assert.Equal(1, page.OccupiedCount);
+        Assert.Equal(1, page.PausedCount);
+    }
+
+    [Fact]
     public async Task Payment_Can_Store_Partial_Amount()
     {
         using var db = CreateInMemoryDb();
