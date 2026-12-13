@@ -178,6 +178,7 @@ main .text-primary { color: #174d80 !important; }
 @media (max-width: 767.98px) {
   body { padding-bottom: 70px; }
   html { font-size: 16px; }
+  .app-navbar .app-nav-links { align-items: flex-start; width: 100%; }
   .navbar-nav .nav-link { padding-bottom: .72rem; padding-top: .72rem; }
   .btn { min-height: 44px; }
   .btn-sm { min-height: 44px; }
