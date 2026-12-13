@@ -231,6 +231,28 @@ public class RentTrackingTests
     }
 
     [Fact]
+    public async Task Tenant_History_Loads_All_Payments_For_Selected_Room()
+    {
+        using var db = CreateInMemoryDb();
+        var room = new Room { Name = "History Room", TenantName = "Tenant", RentAmount = 3000m, IsActive = false };
+        db.Rooms.Add(room);
+        await db.SaveChangesAsync();
+
+        db.RentPayments.AddRange(
+            new RentPayment { RoomId = room.Id, Month = 3, Year = 2026, AmountDue = 3000m, IsPaid = true, AmountPaid = 3000m },
+            new RentPayment { RoomId = room.Id, Month = 4, Year = 2026, AmountDue = 3000m, IsPaid = false });
+        await db.SaveChangesAsync();
+
+        var page = new TenantHistoryModel(db) { RoomId = room.Id };
+        await page.OnGetAsync();
+
+        Assert.Equal(room.Id, page.SelectedRoom!.Id);
+        Assert.Equal(2, page.Payments.Count);
+        Assert.Equal(3000m, page.TotalPaid);
+        Assert.Equal(3000m, page.Outstanding);
+    }
+
+    [Fact]
     public async Task Payment_Can_Store_Partial_Amount()
     {
         using var db = CreateInMemoryDb();

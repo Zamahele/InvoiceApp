@@ -1,0 +1,134 @@
+@page
+@model InvoiceApp.Web.Pages.Rent.TenantHistoryModel
+@{
+    ViewData["Title"] = "Tenant History";
+    var monthNames = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.MonthNames;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <span class="page-eyebrow">Rent tracking</span>
+        <h1 class="h4 fw-bold mb-0"><i class="bi bi-person-lines-fill"></i> Tenant History</h1>
+    </div>
+    <a href="/Rent" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Rent Tracker
+    </a>
+</div>
+
+@if (!Model.Rooms.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-house-x fs-1"></i>
+        <p class="mt-2">No rooms configured. <a href="/Settings/Rooms">Add rooms in Settings</a> to start tracking rent.</p>
+    </div>
+}
+else if (Model.SelectedRoom == null)
+{
+    <div class="alert alert-warning">The selected room could not be found.</div>
+}
+else
+{
+    <form method="get" class="mb-3">
+        <label class="form-label mb-1" for="roomSelector">Room</label>
+        <select id="roomSelector" name="RoomId" class="form-select" onchange="this.form.requestSubmit()">
+            @foreach (var room in Model.Rooms)
+            {
+                <option value="@room.Id" selected="@(room.Id == Model.RoomId)">
+                    @room.Name — @(string.IsNullOrWhiteSpace(room.TenantName) ? "Vacant" : room.TenantName)@(!room.IsActive ? " (Paused)" : "")
+                </option>
+            }
+        </select>
+    </form>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">@Model.SelectedRoom.Name</h2>
+                    <div class="text-muted">@(!string.IsNullOrWhiteSpace(Model.SelectedRoom.TenantName) ? Model.SelectedRoom.TenantName : "Vacant")</div>
+                    @if (!string.IsNullOrWhiteSpace(Model.SelectedRoom.TenantPhone))
+                    {
+                        <div class="text-muted small"><i class="bi bi-telephone"></i> @Model.SelectedRoom.TenantPhone</div>
+                    }
+                </div>
+                @if (!Model.SelectedRoom.IsActive)
+                {
+                    <span class="badge bg-secondary">Paused</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-2 mb-4">
+        <div class="col-4">
+            <div class="card text-center border-0 bg-light">
+                <div class="card-body py-2">
+                    <div class="fs-6 fw-bold">@Model.Payments.Count</div>
+                    <div class="small text-muted">Months</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card text-center border-0 bg-success bg-opacity-10">
+                <div class="card-body py-2">
+                    <div class="fs-6 fw-bold text-success">R @Model.TotalPaid.ToString("N2")</div>
+                    <div class="small text-muted">Paid</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card text-center border-0 bg-danger bg-opacity-10">
+                <div class="card-body py-2">
+                    <div class="fs-6 fw-bold text-danger">R @Model.Outstanding.ToString("N2")</div>
+                    <div class="small text-muted">Outstanding</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Payments.Any())
+    {
+        <div class="text-center py-4 text-muted">No payment history for this room.</div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Month</th>
+                            <th class="text-end">Due</th>
+                            <th class="text-end">Paid</th>
+                            <th>Status</th>
+                            <th>Paid Date</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <tr>
+                                <td>@monthNames[payment.Month - 1] @payment.Year</td>
+                                <td class="text-end">R @payment.AmountDue.ToString("N2")</td>
+                                <td class="text-end">R @((payment.AmountPaid ?? 0).ToString("N2"))</td>
+                                <td>
+                                    @if (payment.IsPaid)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Paid</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger"><i class="bi bi-clock"></i> Outstanding</span>
+                                    }
+                                </td>
+                                <td>@(payment.PaidDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                                <td class="text-muted small">@(payment.Notes ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
