@@ -92,7 +92,46 @@ else
     }
     else
     {
-        <div class="card">
+        <div class="d-md-none">
+            @foreach (var payment in Model.Payments)
+            {
+                <div class="card mb-2">
+                    <div class="card-body py-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <strong>@monthNames[payment.Month - 1] @payment.Year</strong>
+                            @if (payment.IsPaid)
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Paid</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger"><i class="bi bi-clock"></i> Outstanding</span>
+                            }
+                        </div>
+                        <div class="row g-2 small">
+                            <div class="col-6">
+                                <div class="text-muted">Amount due</div>
+                                <div class="fw-semibold">R @payment.AmountDue.ToString("N2")</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Amount paid</div>
+                                <div class="fw-semibold">R @((payment.AmountPaid ?? 0).ToString("N2"))</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Paid date</div>
+                                <div>@(payment.PaidDate?.ToString("dd MMM yyyy") ?? "-")</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Notes</div>
+                                <div>@(payment.Notes ?? "-")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="d-none d-md-block card">
             <div class="table-responsive">
                 <table class="table table-hover mb-0 align-middle">
                     <thead class="table-light">
