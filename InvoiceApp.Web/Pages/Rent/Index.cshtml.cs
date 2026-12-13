@@ -120,7 +120,7 @@ public class IndexModel : PageModel
     {
         Payments = await _db.RentPayments
             .Include(p => p.Room)
-            .Where(p => p.Month == Month && p.Year == Year)
+            .Where(p => p.Month == Month && p.Year == Year && p.Room.IsActive)
             .OrderBy(p => p.Room.Name)
             .ToListAsync();
 

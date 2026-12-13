@@ -1,5 +1,6 @@
 using InvoiceApp.Core.Entities;
 using InvoiceApp.Infrastructure.Data;
+using InvoiceApp.Web.Pages.Rent;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -206,6 +207,27 @@ public class RentTrackingTests
         var activeRooms = await db.Rooms.Where(r => r.IsActive).ToListAsync();
         Assert.Single(activeRooms);
         Assert.Equal("Active", activeRooms[0].Name);
+    }
+
+    [Fact]
+    public async Task Inactive_Room_Payment_Is_Not_Shown_For_The_Selected_Month()
+    {
+        using var db = CreateInMemoryDb();
+        var activeRoom = new Room { Name = "Active", RentAmount = 2000m, IsActive = true };
+        var inactiveRoom = new Room { Name = "Paused", RentAmount = 2000m, IsActive = false };
+        db.Rooms.AddRange(activeRoom, inactiveRoom);
+        await db.SaveChangesAsync();
+
+        db.RentPayments.AddRange(
+            new RentPayment { RoomId = activeRoom.Id, Month = 4, Year = 2026, AmountDue = 2000m },
+            new RentPayment { RoomId = inactiveRoom.Id, Month = 4, Year = 2026, AmountDue = 2000m });
+        await db.SaveChangesAsync();
+
+        var page = new IndexModel(db) { Month = 4, Year = 2026 };
+        await page.OnGetAsync();
+
+        var payment = Assert.Single(page.Payments);
+        Assert.Equal(activeRoom.Id, payment.RoomId);
     }
 
     [Fact]
