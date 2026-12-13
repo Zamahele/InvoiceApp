@@ -253,6 +253,30 @@ public class RentTrackingTests
     }
 
     [Fact]
+    public async Task Arrears_Includes_Unpaid_And_Partial_Active_Room_Payments()
+    {
+        using var db = CreateInMemoryDb();
+        var activeRoom = new Room { Name = "Arrears Room", RentAmount = 3000m, IsActive = true };
+        var inactiveRoom = new Room { Name = "Paused Room", RentAmount = 3000m, IsActive = false };
+        db.Rooms.AddRange(activeRoom, inactiveRoom);
+        await db.SaveChangesAsync();
+
+        db.RentPayments.AddRange(
+            new RentPayment { RoomId = activeRoom.Id, Month = 3, Year = 2026, AmountDue = 3000m, IsPaid = false },
+            new RentPayment { RoomId = activeRoom.Id, Month = 4, Year = 2026, AmountDue = 3000m, AmountPaid = 1000m, IsPaid = true },
+            new RentPayment { RoomId = activeRoom.Id, Month = 5, Year = 2026, AmountDue = 3000m, AmountPaid = 3000m, IsPaid = true },
+            new RentPayment { RoomId = inactiveRoom.Id, Month = 3, Year = 2026, AmountDue = 3000m, IsPaid = false });
+        await db.SaveChangesAsync();
+
+        var page = new ArrearsModel(db);
+        await page.OnGetAsync();
+
+        Assert.Equal(2, page.Entries.Count);
+        Assert.Equal(5000m, page.TotalOutstanding);
+        Assert.Equal(1, page.RoomCount);
+    }
+
+    [Fact]
     public async Task Payment_Can_Store_Partial_Amount()
     {
         using var db = CreateInMemoryDb();
