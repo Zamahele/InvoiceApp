@@ -57,7 +57,9 @@ public class IndexModel : PageModel
         if (RentTrackingEnabled)
         {
             var payments = await _db.RentPayments
-                .Where(p => p.Month == now.Month && p.Year == now.Year && p.Room.IsActive)
+                .Where(p => p.Month == now.Month && p.Year == now.Year
+                    && p.Room.IsActive
+                    && !string.IsNullOrWhiteSpace(p.Room.TenantName))
                 .ToListAsync();
             RentPaidCount = payments.Count(p => p.IsPaid);
             RentOutstandingCount = payments.Count(p => !p.IsPaid);

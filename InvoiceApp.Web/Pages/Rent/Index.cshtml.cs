@@ -91,7 +91,9 @@ public class IndexModel : PageModel
 
     private async Task EnsurePaymentsForMonth()
     {
-        var activeRooms = await _db.Rooms.Where(r => r.IsActive).ToListAsync();
+        var activeRooms = await _db.Rooms
+            .Where(r => r.IsActive && !string.IsNullOrWhiteSpace(r.TenantName))
+            .ToListAsync();
         var existingRoomIds = await _db.RentPayments
             .Where(p => p.Month == Month && p.Year == Year)
             .Select(p => p.RoomId)
@@ -120,7 +122,9 @@ public class IndexModel : PageModel
     {
         Payments = await _db.RentPayments
             .Include(p => p.Room)
-            .Where(p => p.Month == Month && p.Year == Year && p.Room.IsActive)
+            .Where(p => p.Month == Month && p.Year == Year
+                && p.Room.IsActive
+                && !string.IsNullOrWhiteSpace(p.Room.TenantName))
             .OrderBy(p => p.Room.Name)
             .ToListAsync();
 

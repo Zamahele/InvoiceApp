@@ -213,8 +213,8 @@ public class RentTrackingTests
     public async Task Inactive_Room_Payment_Is_Not_Shown_For_The_Selected_Month()
     {
         using var db = CreateInMemoryDb();
-        var activeRoom = new Room { Name = "Active", RentAmount = 2000m, IsActive = true };
-        var inactiveRoom = new Room { Name = "Paused", RentAmount = 2000m, IsActive = false };
+        var activeRoom = new Room { Name = "Active", TenantName = "Tenant", RentAmount = 2000m, IsActive = true };
+        var inactiveRoom = new Room { Name = "Paused", TenantName = "Tenant", RentAmount = 2000m, IsActive = false };
         db.Rooms.AddRange(activeRoom, inactiveRoom);
         await db.SaveChangesAsync();
 
@@ -256,8 +256,8 @@ public class RentTrackingTests
     public async Task Arrears_Includes_Unpaid_And_Partial_Active_Room_Payments()
     {
         using var db = CreateInMemoryDb();
-        var activeRoom = new Room { Name = "Arrears Room", RentAmount = 3000m, IsActive = true };
-        var inactiveRoom = new Room { Name = "Paused Room", RentAmount = 3000m, IsActive = false };
+        var activeRoom = new Room { Name = "Arrears Room", TenantName = "Tenant", RentAmount = 3000m, IsActive = true };
+        var inactiveRoom = new Room { Name = "Paused Room", TenantName = "Tenant", RentAmount = 3000m, IsActive = false };
         db.Rooms.AddRange(activeRoom, inactiveRoom);
         await db.SaveChangesAsync();
 
@@ -292,6 +292,22 @@ public class RentTrackingTests
         Assert.Equal(1, page.VacantCount);
         Assert.Equal(1, page.OccupiedCount);
         Assert.Equal(1, page.PausedCount);
+    }
+
+    [Fact]
+    public async Task Vacant_Active_Room_Does_Not_Receive_Rent_Payment()
+    {
+        using var db = CreateInMemoryDb();
+        var vacantRoom = new Room { Name = "Vacant", RentAmount = 2000m, IsActive = true, TenantName = "" };
+        var occupiedRoom = new Room { Name = "Occupied", RentAmount = 2000m, IsActive = true, TenantName = "Tenant" };
+        db.Rooms.AddRange(vacantRoom, occupiedRoom);
+        await db.SaveChangesAsync();
+
+        var page = new IndexModel(db) { Month = 6, Year = 2026 };
+        await page.OnGetAsync();
+
+        var payment = Assert.Single(page.Payments);
+        Assert.Equal(occupiedRoom.Id, payment.RoomId);
     }
 
     [Fact]

@@ -19,6 +19,7 @@ public class ArrearsModel : PageModel
     {
         Entries = await _db.RentPayments
             .Where(p => p.Room.IsActive
+                && !string.IsNullOrWhiteSpace(p.Room.TenantName)
                 && (!p.IsPaid || (p.AmountPaid ?? 0) < p.AmountDue))
             .OrderBy(p => p.Room.Name)
             .ThenByDescending(p => p.Year)
